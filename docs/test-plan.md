@@ -66,29 +66,29 @@ The following assumptions and confirmed requirements will guide testing:
 
 ## 5. Test Scenarios
 
-| ID | Scenario | Test type | Expected result | Source | Automate |
-|---|---|---|---|---|---|
-| TS01 | Search for relevant products by name using `pliers`. | UI | All displayed products contain the search term in their names; unrelated products are excluded. | Product Owner's answers | Yes |
-| TS02 | Search products through the API using `pliers`. | API | The API returns a successful response and all returned product names match the search term. | Product Owner's answers and API documentation | Yes |
-| TS03 | Search using different letter cases, such as `pliers` and `PLIERS`. | UI | Both searches return equivalent matching results. | Product Owner's answers | Yes |
-| TS04 | Submit an empty search. | UI | The full product catalogue is displayed. | Product Owner's answers | Yes |
-| TS05 | Search using leading and trailing spaces, such as ` pliers `. | UI | Spaces are ignored and the results match a search for `pliers`. | Product Owner's answers | Yes |
-| TS06 | Search using special characters. | UI | Special characters are treated as plain text and the page does not break. | Product Owner's answers | Yes |
-| TS07 | Search for a product that does not exist. | UI | A clear no-results message is displayed; the page is not blank. | Product Owner's answers | Yes |
-| TS08 | Filter products by category, such as Power Tools. | UI | Only products belonging to the selected category are displayed. | Test plan scope | Yes |
-| TS09 | Combine search and category filters. | UI | All displayed products match the search term and selected category. | Product Owner's answers | Yes |
-| TS10 | Combine search, category and price filters. | UI | All displayed products satisfy the search term, selected category and price range. | Product Owner's answers | Yes |
-| TS11 | Filter products using minimum and maximum price boundaries. | UI | Products priced exactly at either boundary are included. | Product Owner's answers | Yes |
-| TS12 | Apply a price range that has no matching products. | UI | A clear no-results message is displayed. | Product Owner's answers | Yes |
-| TS13 | Filter products using the sustainability option. | UI | Only products meeting the assumed eco-friendly condition are displayed. | Testing assumption | Yes |
-| TS14 | Sort products by price in ascending and descending order. | UI | All matching products are sorted in the selected price order. | API documentation and Product Owner's answers | Yes |
-| TS15 | Sort products by name in ascending and descending order. | UI | All matching products are sorted in the selected name order. | API documentation | Yes |
-| TS16 | Sort products by CO2 rating in both directions. | UI | Products follow the selected alphabetical CO2 order. | Testing assumption | Yes |
-| TS17 | Sort products with equal prices. | UI | Products with equal prices are ordered alphabetically by name. | Testing assumption | Yes |
-| TS18 | Change sort order while search and filters are active. | UI | The active search and filters remain applied after sorting. | Testing assumption | Yes |
-| TS19 | Verify sorting across multiple result pages. | UI | Sorting applies to all matching results, not just the visible page. | Product Owner's answers | Yes |
-| TS20 | Measure search response time under normal conditions. | Performance | Search completes within approximately two seconds. | Product Owner's answers | Yes |
-| TS21 | Compare UI and API search results for `pliers`. | UI/API | The corresponding UI and API results are consistent. | Testing assumption and API documentation | Yes |
+| ID | Scenario | Test type | Expected result | Source | Automate | Execution result |
+|---|---|---|---|---|---|---|
+| TS01 | Search for relevant products by name using `pliers`. | UI | All displayed products contain the search term in their names; unrelated products are excluded. | Product Owner's answers | Yes | **PASS** – Automated test passed. |
+| TS02 | Search products through the API using `pliers`. | API | The API returns a successful response and all returned product names match the search term. | Product Owner's answers and API documentation | Yes | **PASS** – Automated test passed. |
+| TS03 | Search using different letter cases, such as `pliers` and `PLIERS`. | UI | Both searches return equivalent matching results. | Product Owner's answers | Yes | **PASS** – Both searches returned the same four products. |
+| TS04 | Submit an empty search. | UI | The full product catalogue is displayed. | Product Owner's answers | Yes | **NOT EXECUTED** |
+| TS05 | Search using leading and trailing spaces, such as ` pliers `. | UI | Spaces are ignored and the results match a search for `pliers`. | Product Owner's answers | Yes | **NOT EXECUTED** |
+| TS06 | Search using special characters. | UI | Special characters are treated as plain text and the page does not break. | Product Owner's answers | Yes | **NOT EXECUTED** |
+| TS07 | Search for a product that does not exist. | UI | A clear no-results message is displayed; the page is not blank. | Product Owner's answers | Yes | **NOT EXECUTED** |
+| TS08 | Filter products by category, such as Power Tools. | UI | Only products belonging to the selected category are displayed. | Test plan scope | Yes | **NOT EXECUTED** |
+| TS09 | Combine search and category filters. | UI | All displayed products match the search term and selected category. | Product Owner's answers | Yes | **NOT EXECUTED** |
+| TS10 | Combine search, category and price filters. | UI | All displayed products satisfy the search term, selected category and price range. | Product Owner's answers | Yes | **INCONCLUSIVE – Partial check.** Searching for `pliers` with the Pliers category selected returned zero products. The three-filter combination was not fully verified. Potential defect DEF-01. |
+| TS11 | Filter products using minimum and maximum price boundaries. | UI | Products priced exactly at either boundary are included. | Product Owner's answers | Yes | **INCONCLUSIVE** – Products appeared within the $10–$20 range, including a product priced at $10.07. Exact boundary inclusion could not be verified because no products priced exactly $10.00 or $20.00 were available. |
+| TS12 | Apply a price range that has no matching products. | UI | A clear no-results message is displayed. | Product Owner's answers | Yes | **NOT EXECUTED** |
+| TS13 | Filter products using the sustainability option. | UI | Only products meeting the assumed eco-friendly condition are displayed. | Testing assumption | Yes | **NOT EXECUTED** |
+| TS14 | Sort products by price in ascending and descending order. | UI | All matching products are sorted in the selected price order. | API documentation and Product Owner's answers | Yes | **PASS – Manual check.** With the price filter set to $0–$100, Slip Joint Pliers appeared first in ascending order. Drawer Tool Cabinet ($89.55) appeared first in descending order, with subsequent prices decreasing. |
+| TS15 | Sort products by name in ascending and descending order. | UI | All matching products are sorted in the selected name order. | API documentation | Yes | **NOT EXECUTED** |
+| TS16 | Sort products by CO2 rating in both directions. | UI | Products follow the selected alphabetical CO2 order. | Testing assumption | Yes | **NOT EXECUTED** |
+| TS17 | Sort products with equal prices. | UI | Products with equal prices are ordered alphabetically by name. | Testing assumption | Yes | **NOT EXECUTED** |
+| TS18 | Change sort order while search and filters are active. | UI | The active search and filters remain applied after sorting. | Testing assumption | Yes | **NOT EXECUTED** |
+| TS19 | Verify sorting across multiple result pages. | UI | Sorting applies to all matching results, not just the visible page. | Product Owner's answers | Yes | **PASS – Manual check.** With the price filter set to $0–$100 and ascending sort selected, page 1 ended with Slip Joint Pliers ($9.17), while page 2 started at $13.41. Page 2 also continued in ascending order. |
+| TS20 | Measure search response time under normal conditions. | Performance | Search completes within approximately two seconds. | Product Owner's answers | Yes | **NOT EXECUTED** |
+| TS21 | Compare UI and API search results for `pliers`. | UI/API | The corresponding UI and API results are consistent. | Testing assumption and API documentation | Yes | **NOT EXECUTED** |
 
 ## 6. Test data and environment
 
