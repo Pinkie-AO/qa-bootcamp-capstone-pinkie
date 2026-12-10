@@ -1,13 +1,3 @@
-## DEF-01 – Bolt Cutters appears under the Pliers category
+# Defect Report
 
-- **Where:** Categories → Hand Tools → Pliers.
-- **Environment:** Manual browser testing, 10 December 2026, Toolshop application.
-- **Steps to repeat:**
-  1. Open the home page.
-  2. Navigate to Categories.
-  3. Select Hand Tools → Pliers.
-- **Expected:** Products displayed should belong to the selected Pliers category.
-- **Actual:** Bolt Cutters appears in the product list.
-- **Evidence:** Screenshot attached to the Notion deliverables page.
-- **Severity:** Medium – may affect product discovery and category accuracy.
-- **Status:** Reproduced; category assignment needs verification.
+No confirmed defects were identified during the testing completed on 10 December 2026. Confidence in the application is moderate because the automated UI and API search tests passed, case-insensitive search returned consistent results, and manual checks of price sorting and sorting across pages produced the expected results. However, testing coverage was limited to selected high-priority scenarios. Some scenarios, including category filtering, combined filters with a meaningful price range, price boundaries, and performance, were not fully verified. During exploratory testing, Bolt Cutters appeared under Hand Tools → Pliers, but its actual category assignment was not verified, so this remains an observation for further investigation rather than a confirmed defect.
