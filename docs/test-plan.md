@@ -8,7 +8,7 @@ The testing will cover the following Release 2.4 features and behaviours:
 - Category filtering.
 - Price range filtering.
 - Combined search and filters.
-- Sustainability filtering using the “show only eco-friendly products” option.
+- Sustainability filtering using the "show only eco-friendly products" option.
 - Sorting by product name, price and CO2 rating.
 - Behaviour when no products match the selected search or filters.
 - Consistency between UI search results and API search results.
@@ -28,52 +28,67 @@ Testing will use representative products and scenarios rather than a fixed catal
 
 ## 3. Assumptions
 
-The following assumptions will be used until they can be confirmed by the Product Owner:
+The following assumptions and confirmed requirements will guide testing:
 
-- Search should return products whose names contain the entered search term.
-- Search should be case-insensitive.
-- A search with no matching products should display a clear no-results message.
-- Category, price and sustainability filters should work together with search.
-- Changing the sort order should preserve the active search and filters.
-- The minimum and maximum price boundaries should be inclusive.
-- CO2 ratings should be sorted in the selected alphabetical direction.
-- UI search results should match the corresponding API search results.
-- The sustainability filter should display only products identified as eco-friendly.
-- The meaning of “quick” should be confirmed with the Product Owner because no response-time threshold has been provided.
-
-These assumptions will be checked against the Product Owner's answers.
+- Search is case-insensitive and matches partial text anywhere in a product name. **Source: Product Owner's answers.**
+- An empty search displays the full product catalogue. **Source: Product Owner's answers.**
+- Leading and trailing spaces in search terms are ignored. **Source: Product Owner's answers.**
+- Special characters are treated as plain text and must not break the page. **Source: Product Owner's answers.**
+- Search, category and price filters can be combined, and all selected conditions must apply together. **Source: Product Owner's answers.**
+- Both minimum and maximum price boundaries are inclusive. **Source: Product Owner's answers.**
+- Sorting applies to all matching results, not only the currently visible page. **Source: Product Owner's answers.**
+- Equal-priced products will be ordered alphabetically by product name as a tie-breaker. **Source: Testing assumption; not decided by the Product Owner.**
+- A search or filter combination with no matching products displays a clear no-results message rather than a blank page. **Source: Product Owner's answers.**
+- Normal search operations should complete within approximately two seconds. **Source: Product Owner's answers.**
+- Changing sort order should preserve active search and filters. **Source: Testing assumption; not explicitly confirmed.**
+- UI search results should match the corresponding API search results. **Source: Testing assumption.**
+- The sustainability filter should display only products identified as eco-friendly. **Source: Testing assumption.**
+- CO2 ratings should be sorted in the selected alphabetical direction. **Source: Testing assumption.**
+- Mobile and accessibility testing are excluded from this release because their requirements have not been decided. **Source: Testing assumption.**
+- Long search terms should not break the page. The maximum permitted search length and expected handling remain undefined. **Source: Testing assumption.**
 
 ## 4. Risks
 
-| Risk | Likelihood | Impact | Why | A test idea |
-|---|---|---|---|---|
-| Search returns incorrect or unrelated products. | Medium | High | Shoppers may fail to find the products they need, leading to lost sales and reduced trust. | Search for `pliers` and verify that all returned products match the search term. |
-| Category filters display products from the wrong category. | Medium | High | Shoppers may select a category but receive products they did not intend to browse. | Select Power Tools and verify that all displayed products belong to that category. |
-| Combined search and filters return incorrect products. | Medium | High | Shoppers may receive results that do not satisfy all their selected conditions. | Select Hand Tools, search for `claw hammer` and verify every result matches both conditions. |
-| Sustainability filter includes products that are not eco-friendly. | Medium | High | Shoppers relying on this filter may make purchasing decisions based on incorrect information. | Select show only eco-friendly products and verify that every result has the eco-friendly attribute set to true. |
-| Price range filter includes products outside the selected range. | Medium | Medium | Shoppers may see products that do not meet their budgets. | Select a price range and verify that every displayed product falls within its boundaries. |
-| Sorting displays products in the wrong order. | Medium | Medium | Shoppers may struggle to compare products or find the cheapest or most expensive option. | Sort by price from High to Low and verify that prices are in descending order. |
-| Search and filter combinations return confusing results when no products match. | Medium | Medium | Shoppers may not understand whether there are no matching products or whether the website has failed. | Apply a search and category combination that returns no products and inspect the displayed message. |
-| UI search results differ from API search results. | Medium | High | Inconsistent results may cause shoppers and the business to receive conflicting product information. | Search for `pliers` in the UI and API and compare the returned product names. |
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Search returns incorrect or unrelated products, including when matching partial names or different letter cases. | Medium | High | Test partial-name searches, case variations and verify every returned product name matches the search term. |
+| Leading or trailing spaces cause incorrect search results. | Medium | Medium | Test searches with spaces before and after the search term. |
+| Special characters cause incorrect results or break the page. | Medium | High | Test special characters as plain-text search input and verify the page remains functional. |
+| Category filtering returns products from the wrong category. | Medium | High | Verify that every returned product belongs to the selected category. |
+| Combined search, category and price filters do not apply together correctly. | Medium | High | Test all three filters together and verify that every result satisfies all selected conditions. |
+| Price filtering excludes products at the minimum or maximum boundary. | Medium | Medium | Test both inclusive price boundaries and products outside the range. |
+| Sustainability filtering returns products that do not meet the expected condition. | Medium | Medium | Verify returned products against the sustainability information available for each product. |
+| Sorting produces an incorrect order or sorts only the visible page instead of all matching results. | Medium | High | Verify the ordering across all matching results, including products on subsequent pages. |
+| Equal-priced products have an inconsistent or unexpected order. | Medium | Low | Apply the documented alphabetical-by-name tie-breaker assumption and verify consistent ordering. |
+| Search or filter combinations with no matching products display a blank or confusing page. | Medium | Medium | Verify that a clear no-results message is displayed. |
+| Search takes longer than approximately two seconds under normal conditions. | Medium | Medium | Measure search response time under normal conditions and record the result. |
+| UI search results do not match the corresponding API results. | Medium | High | Compare representative UI and API search results. |
 
-## 5. Scenarios
+## 5. Test Scenarios
 
-| ID | Scenario | Steps | Expected result | Source of expected result | Type | Automate? |
-|---|---|---|---|---|---|---|
-| TS01 | Search returns relevant products. | 1. Open the Toolshop home page. 2. Search for `pliers`. 3. Review the returned product names. | Returned products should match the search term. | Assumption: product names should contain the search term. | UI | Yes |
-| TS02 | Search does not return unrelated products. | 1. Send a GET request to `/products/search?q=pliers`. 2. Review the returned product names. | Returned products should match the search term, with no unrelated products. | Assumption: search results should contain relevant products only. API documentation: `/products/search` accepts a search phrase using the `q` parameter. | API | Yes |
-| TS03 | Search handles different letter casing. | 1. Search for `pliers`. 2. Repeat the search using `PLIERS`. 3. Compare the results. | Both searches should return equivalent matching products. | Assumption: search is case-insensitive. | UI/API | Yes |
-| TS04 | Search returns a clear result when no products match. | 1. Search for a term that does not match any product. 2. Inspect the results area. | A clear no-results message should be displayed without unrelated products. | Assumption: a search with no matches should display a clear message. | UI | Yes |
-| TS05 | Category filter displays products from the selected category. | 1. Select Power Tools. 2. Review the displayed products. 3. Verify their category. | All displayed products should belong to Power Tools. | Brief: shoppers can narrow results by category. | UI | Yes |
-| TS06 | Combined search and category filter return matching products. | 1. Select Hand Tools. 2. Search for `claw hammer`. 3. Review the results. | Every result should satisfy both the search term and selected category. | Assumption: search and category filters can be combined. | UI | Yes |
-| TS07 | Price filter respects the selected minimum and maximum. | 1. Select a price range. 2. Review the prices of all returned products. 3. Check products at the minimum and maximum boundaries where available. | Every returned product should fall within the selected price range, including the boundaries. | Brief: shoppers can narrow results by price range. Assumption: boundaries are inclusive. | UI/API | Yes |
-| TS08 | Price filter handles a range with no matching products. | 1. Select a price range with no matching products. 2. Inspect the results area. | No products outside the selected range should appear, and the page should communicate that there are no matching results. | Assumption: filters should return only matching products and show a clear no-results state. | UI | Yes |
-| TS09 | Sustainability filter displays only eco-friendly products. | 1. Select “show only eco-friendly products”. 2. Review the returned products. 3. Check their eco-friendly attribute where available. | Every returned product should be identified as eco-friendly. | Assumption: the sustainability filter should return only eco-friendly products. | UI | Yes |
-| TS10 | Sorting by price works in both directions. | 1. Select Price High to Low. 2. Verify the order of product prices. 3. Select Price Low to High. 4. Verify the order again. | Products should be ordered by price in descending and ascending order respectively. | API documentation: supported price sort values are `price,desc` and `price,asc`. | UI/API | Yes |
-| TS11 | Sorting by name works in both directions. | 1. Select Name A–Z. 2. Verify alphabetical order. 3. Select Name Z–A. 4. Verify reverse alphabetical order. | Products should be ordered alphabetically in the selected direction. | API documentation: supported name sort values are `name,asc` and `name,desc`. | UI/API | Yes |
-| TS12 | Sorting by CO2 rating works in both directions. | 1. Select CO2 rating A–E. 2. Review the order. 3. Select CO2 rating E–A. 4. Review the order again. | Products should be ordered by CO2 rating in the selected direction. | Assumption: CO2 ratings are sorted alphabetically in the selected direction. | UI | Yes |
-| TS13 | Changing sort order preserves active filters. | 1. Select Hand Tools. 2. Search for `claw hammer`. 3. Change the sort order. 4. Review the results and active selections. | The search term and category filter should remain active, and the results should still satisfy both conditions. | Assumption: changing sort order preserves active search and filters. | UI | Yes |
-| TS14 | UI and API return consistent search results. | 1. Search for `pliers` in the UI. 2. Send a GET request to `/products/search?q=pliers`. 3. Compare the returned product names. | The UI and API should return the same matching product names. | Assumption: UI search results should match the corresponding API search results. API documentation: `/products/search` uses the `q` search parameter. | UI/API | Yes |
+| ID | Scenario | Test type | Expected result | Source | Automate |
+|---|---|---|---|---|---|
+| TS01 | Search for relevant products by name using `pliers`. | UI | All displayed products contain the search term in their names; unrelated products are excluded. | Product Owner's answers | Yes |
+| TS02 | Search products through the API using `pliers`. | API | The API returns a successful response and all returned product names match the search term. | Product Owner's answers and API documentation | Yes |
+| TS03 | Search using different letter cases, such as `pliers` and `PLIERS`. | UI | Both searches return equivalent matching results. | Product Owner's answers | Yes |
+| TS04 | Submit an empty search. | UI | The full product catalogue is displayed. | Product Owner's answers | Yes |
+| TS05 | Search using leading and trailing spaces, such as ` pliers `. | UI | Spaces are ignored and the results match a search for `pliers`. | Product Owner's answers | Yes |
+| TS06 | Search using special characters. | UI | Special characters are treated as plain text and the page does not break. | Product Owner's answers | Yes |
+| TS07 | Search for a product that does not exist. | UI | A clear no-results message is displayed; the page is not blank. | Product Owner's answers | Yes |
+| TS08 | Filter products by category, such as Power Tools. | UI | Only products belonging to the selected category are displayed. | Test plan scope | Yes |
+| TS09 | Combine search and category filters. | UI | All displayed products match the search term and selected category. | Product Owner's answers | Yes |
+| TS10 | Combine search, category and price filters. | UI | All displayed products satisfy the search term, selected category and price range. | Product Owner's answers | Yes |
+| TS11 | Filter products using minimum and maximum price boundaries. | UI | Products priced exactly at either boundary are included. | Product Owner's answers | Yes |
+| TS12 | Apply a price range that has no matching products. | UI | A clear no-results message is displayed. | Product Owner's answers | Yes |
+| TS13 | Filter products using the sustainability option. | UI | Only products meeting the assumed eco-friendly condition are displayed. | Testing assumption | Yes |
+| TS14 | Sort products by price in ascending and descending order. | UI | All matching products are sorted in the selected price order. | API documentation and Product Owner's answers | Yes |
+| TS15 | Sort products by name in ascending and descending order. | UI | All matching products are sorted in the selected name order. | API documentation | Yes |
+| TS16 | Sort products by CO2 rating in both directions. | UI | Products follow the selected alphabetical CO2 order. | Testing assumption | Yes |
+| TS17 | Sort products with equal prices. | UI | Products with equal prices are ordered alphabetically by name. | Testing assumption | Yes |
+| TS18 | Change sort order while search and filters are active. | UI | The active search and filters remain applied after sorting. | Testing assumption | Yes |
+| TS19 | Verify sorting across multiple result pages. | UI | Sorting applies to all matching results, not just the visible page. | Product Owner's answers | Yes |
+| TS20 | Measure search response time under normal conditions. | Performance | Search completes within approximately two seconds. | Product Owner's answers | Yes |
+| TS21 | Compare UI and API search results for `pliers`. | UI/API | The corresponding UI and API results are consistent. | Testing assumption and API documentation | Yes |
 
 ## 6. Test data and environment
 
