@@ -70,7 +70,7 @@ The following assumptions and confirmed requirements will guide testing:
 |---|---|---|---|---|---|---|
 | TS01 | Search for relevant products by name using `pliers`. | UI | All displayed products contain the search term in their names; unrelated products are excluded. | Product Owner's answers | Yes | **PASS** – Automated test passed. |
 | TS02 | Search products through the API using `pliers`. | API | The API returns a successful response and all returned product names match the search term. | Product Owner's answers and API documentation | Yes | **PASS** – Automated test passed. |
-| TS03 | Search using different letter cases, such as `pliers` and `PLIERS`. | UI | Both searches return equivalent matching results. | Product Owner's answers | Yes | **PASS** – Both searches returned the same four products. |
+| TS03 | Search using different letter cases, such as `pliers` and `PLIERS`. | UI | Both searches return equivalent matching results. | Product Owner's answers | Yes | **PASS** – Automated. Both lowercase and uppercase searches returned the same four relevant products. The initial test run failed because the test did not properly synchronize with the search API response and UI update. This was corrected and the test subsequently passed.. |
 | TS04 | Submit an empty search. | UI | The full product catalogue is displayed. | Product Owner's answers | Yes | **NOT EXECUTED** |
 | TS05 | Search using leading and trailing spaces, such as ` pliers `. | UI | Spaces are ignored and the results match a search for `pliers`. | Product Owner's answers | Yes | **NOT EXECUTED** |
 | TS06 | Search using special characters. | UI | Special characters are treated as plain text and the page does not break. | Product Owner's answers | Yes | **NOT EXECUTED** |
